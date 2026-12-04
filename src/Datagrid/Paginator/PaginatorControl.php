@@ -74,7 +74,7 @@ final class PaginatorControl extends Control
 		if ($this->translator !== null) {
 			$template->setTranslator($this->translator);
 		}
-		$template->setFile(__DIR__ . '/Paginator.latte');
+		$template->setFile(__DIR__ . '/paginator.latte');
 		$template->paginator = $this->paginator;
 		$template->render();
 	}

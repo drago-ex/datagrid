@@ -786,7 +786,7 @@ class DataGrid extends Control
 		if ($this->translator !== null) {
 			$template->setTranslator($this->translator);
 		}
-		$template->setFile(__DIR__ . '/DataGrid.latte');
+		$template->setFile(__DIR__ . '/datagrid.latte');
 
 		$template->rows = $pageRows;
 		$template->columns = $this->columns;

@@ -144,8 +144,8 @@ final class FilterTextControl extends Control
 		}
 
 		$templateFile = $this->filterMode === Options::FilterModeInline
-			? __DIR__ . '/FilterInline.latte'
-			: __DIR__ . '/Filter.latte';
+			? __DIR__ . '/filter-inline.latte'
+			: __DIR__ . '/filter.latte';
 		$this->template->setFile($templateFile);
 		$this->template->hasActiveFilters = $this->hasActiveFilters;
 		$this->template->filterValues = $this->values;

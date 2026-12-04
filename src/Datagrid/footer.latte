@@ -5,20 +5,26 @@
 <div class="d-flex flex-column flex-md-row align-items-baseline gap-2">
 	<div class="text-muted small text-nowrap order-2 order-md-1">
 		{if $totalItems > 0}
-			{_Showing} {$from}&ndash;{$to} {_of} {$totalItems} {_items}
+			{='Showing'|translate} {$from}&ndash;{$to} {='of'|translate} {$totalItems} {='items'|translate}
 		{else}
-			{_'No items'}
+			{='No items'|translate}
 		{/if}
 	</div>
 
-	<div n:class="'order-1 order-md-2 mx-md-auto', $itemsPerPage >= $totalItems ? 'invisible'">
+	<div class="{['order-1', 'order-md-2', 'mx-md-auto', $itemsPerPage >= $totalItems ? 'invisible']}">
 		{control paginator}
 	</div>
 
 	<div class="order-3 d-flex align-items-center gap-3 text-nowrap">
 		{* all rows of the current filters as a CSV file, not only the shown page; a download, so no AJAX *}
-		<a n:if="$exportButton && $totalItems > 0" n:href="export!" class="btn btn-sm btn-text datagrid-export" aria-label="{_'Export all listed items to CSV'}" data-tooltip>
-			<i class="bi bi-download me-1" aria-hidden="true"></i>{_'Export'}
+		<a
+			n:if="$exportButton && $totalItems > 0"
+			n:href="export!"
+			class="btn btn-sm btn-text datagrid-export"
+			aria-label="{='Export all listed items to CSV'|translate}"
+			data-tooltip
+		>
+			<i class="bi bi-download me-1" aria-hidden="true"></i>{='Export'|translate}
 		</a>
 		{control pageSize}
 	</div>

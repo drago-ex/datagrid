@@ -1,0 +1,204 @@
+{templateType Drago\Datagrid\DataGridTemplate}
+
+{import 'sortable.latte'}
+{import 'action.latte'}
+
+{snippet dataGrid}
+	{var $hasActiveFilters = array_filter($filters, fn($v) => $v !== null && $v !== '') !== []}
+	{var bool $bulk = $bulkActions !== [] && $primaryKey}
+
+	{* in the inline mode the control renders only the form, its inputs are in the table header *}
+	{if $hasFilters}
+		{control filters}
+	{/if}
+
+	{* Bulk selection keeps row checkboxes and actions in one form; novalidate prevents validation errors appearing in the table, and disabled data attributes must be omitted. *}
+	<form
+		n:tag-if="$bulk"
+		n:attr="data-selection-rows: $rowClickSelect ? true"
+		method="post"
+		class="datagrid-bulk"
+		novalidate
+		data-selection
+	>
+
+	{* the table scrolls inside its box on a narrow screen, by the keyboard too *}
+	<div class="table-responsive" tabindex="0" role="region" aria-label="{='Data table'|translate}">
+	<table class="table table-sm table-borderless table-hover datagrid-table align-middle">
+		<thead>
+		<tr>
+			<th n:if="$bulk" class="selection-cell">
+				<input
+					type="checkbox"
+					class="form-check-input"
+					aria-label="{='Select all'|translate}"
+					data-selection-all
+				>
+			</th>
+
+			{foreach $columns as $col}
+				<th class="{['fw-semibold', $col->getAlignClass()]}">
+					{include 'sortable', sortable: $col->sortable, name: $col->name, label: ($col->label|translate)}
+				</th>
+			{/foreach}
+
+			{if $actions !== []}
+				<th class="fw-semibold text-end">&nbsp;</th>
+			{elseif $hasFilters && $filterMode === 'inline'}
+				<th></th>
+			{/if}
+		</tr>
+
+		{if $hasFilters && $filterMode === 'inline'}
+		<tr class="datagrid-filter-row">
+			<th n:if="$bulk" class="selection-cell p-1"></th>
+
+			{foreach $columns as $col}
+				<th class="p-1">
+					{if $col->filter !== null}
+						{var $isFilterActive = isset($filters[$col->name]) && $filters[$col->name] !== ''}
+						<div class="{['datagrid-filter-control', $isFilterActive ? 'input-group input-group-sm']}">
+							{var ?Drago\Datagrid\Filter\SelectFilter $selectFilter = $col->filter instanceof Drago\Datagrid\Filter\SelectFilter
+								? $col->filter
+								: null}
+							{var ?Drago\Datagrid\Filter\DateFilter $dateFilter = $col->filter instanceof Drago\Datagrid\Filter\DateFilter
+								? $col->filter
+								: null}
+							{if $selectFilter !== null}
+								<select
+									name="{$col->name}"
+									form="{$filterFormId}"
+									class="form-select form-select-sm datagrid-control"
+									aria-label="{$col->label|translate}"
+									data-items-filter
+								>
+									<option value="">{='All'|translate}</option>
+									{foreach $selectFilter->items as $value => $label}
+										<option
+											n:attr="selected: ($filters[$col->name] ?? '') == $value"
+											value="{$value}"
+										>
+											{$selectFilter->translate ? ($label|translate) : $label}
+										</option>
+									{/foreach}
+								</select>
+							{else}
+								{* Date ranges use the datepicker two-month calendar and keep ISO values for filtering. *}
+								{var bool $isDate = $col->filter->getInputType() === 'date'}
+								{var bool $isRange = $dateFilter?->range ?? false}
+								<input
+									n:attr="data-bs-toggle: $isDate ? 'datepicker', data-bs-selection-mode: $isRange ? 'multiple-ranged', data-bs-display-months-count: $isRange ? 2"
+									type="text"
+									name="{$col->name}"
+									form="{$filterFormId}"
+									class="{['form-control', 'form-control-sm', 'datagrid-control', $isRange ? 'datagrid-control-range']}"
+									value="{$filters[$col->name] ?? ''}"
+									autocomplete="off"
+									aria-label="{$col->label|translate}"
+									data-items-filter
+								>
+							{/if}
+							{if $isFilterActive}
+							<a
+								n:href="filters:clearFilter!, name: $col->name"
+								class="btn btn-secondary btn-sm datagrid-filter-clear ajax"
+								aria-label="{='Clear filter'|translate}"
+								data-naja-history="replace"
+								data-tooltip
+							>&times;</a>
+							{/if}
+						</div>
+					{/if}
+				</th>
+			{/foreach}
+			<th class="p-1">
+				{if $hasActiveFilters}
+					<a
+						n:href="filters:resetFilters!"
+						class="btn btn-secondary btn-sm datagrid-filter-button ajax"
+						data-naja-history="replace"
+					>{='Reset'|translate}</a>
+				{/if}
+			</th>
+		</tr>
+		{/if}
+		</thead>
+
+		<tbody>
+		{foreach $rows as $row}
+			{* a row its condition leaves out is not clickable (handleAction() refuses it too) *}
+			{var bool $clickable = $rowClick !== null && $primaryKey && $rowClick->isVisible((array) $row)}
+			<tr
+				n:attr="data-row-click-url: $clickable ? $control->link('action!', ['name' => $rowClickAction, 'id' => $row[$primaryKey]])"
+				class="{[$clickable ? 'datagrid-row-clickable ajax', $autoHideActions ? 'datagrid-actions-autohide']}"
+			>
+				<td n:if="$bulk" class="selection-cell">
+					<input
+						type="checkbox"
+						class="form-check-input"
+						name="ids[]"
+						value="{$row[$primaryKey]}"
+						aria-label="{='Select the row'|translate}"
+						data-selection-item
+					>
+				</td>
+
+				{foreach $columns as $col}
+					{* renderCell() escapes the value itself, only an Html object from a formatter stays HTML *}
+					<td class="{$col->getAlignClass()}">{$col->renderCell((array) $row)|noescape}</td>
+				{/foreach}
+
+				{if $actions !== []}
+					{* A fixed-position row-actions menu stays visible outside the table scroll box. *}
+					{var $rowActions = array_filter($actions, fn($ac) => $ac->isVisible((array) $row))}
+					<td class="text-end datagrid-actions">
+						<div n:if="$rowActions" class="dropdown">
+			<button
+				type="button"
+				class="btn btn-xs btn-icon btn-text"
+				aria-expanded="false"
+				aria-label="{='Actions'|translate}"
+				data-bs-toggle="dropdown"
+				data-bs-popper-config='{"strategy":"fixed"}'
+			>
+				<i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+			</button>
+							<ul class="dropdown-menu dropdown-menu-end">
+								{foreach $rowActions as $ac}
+									<li n:if="$ac->danger && !$iterator->first"><hr class="dropdown-divider"></li>
+									{include 'action', name: $ac->name, label: $ac->label, id: $row[$primaryKey], class: $ac->class, icon: $ac->icon, danger: $ac->danger}
+								{/foreach}
+							</ul>
+						</div>
+					</td>
+				{elseif $hasFilters && $filterMode === 'inline'}
+					<td></td>
+				{/if}
+			</tr>
+		{/foreach}
+		</tbody>
+	</table>
+	</div>
+
+	{* The selection bar appears after a row is chosen and submits its action with the grid persistent state. *}
+	<div n:if="$bulk" class="selection-bar" hidden data-selection-bar>
+		<span class="selection-count"><strong data-selection-count>0</strong> {='selected'|translate}</span>
+		<div class="selection-actions">
+			{foreach $bulkActions as $ba}
+				<button
+					n:attr="data-selection-single: $ba->single ? true"
+					type="submit"
+					formaction="{link bulk!, name: $ba->name}"
+					class="{[$ba->ajax ? 'ajax', 'btn', 'btn-sm', $ba->danger ? 'btn-subtle theme-danger' : 'btn-secondary']}"
+					data-naja-history="off"
+				>
+					<i n:if="$ba->icon !== null" class="{$ba->icon} me-1" aria-hidden="true"></i>{$ba->label|translate}
+				</button>
+			{/foreach}
+		</div>
+		<button type="button" class="btn-close" aria-label="{='Clear the selection'|translate}" data-selection-clear></button>
+	</div>
+
+	</form>
+	{include 'footer.latte'}
+{/snippet}

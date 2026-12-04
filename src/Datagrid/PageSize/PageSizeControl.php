@@ -70,7 +70,7 @@ final class PageSizeControl extends Control
 		if ($this->translator !== null) {
 			$template->setTranslator($this->translator);
 		}
-		$template->setFile(__DIR__ . '/PageSize.latte');
+		$template->setFile(__DIR__ . '/page-size.latte');
 		$this->template->items = $this->getPageSizeItems();
 		$this->template->currentSize = $this->currentPageSize;
 		$this->template->totalItems = $this->totalItems;

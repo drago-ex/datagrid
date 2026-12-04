@@ -1,0 +1,17 @@
+{templateType Drago\Datagrid\PageSize\PageSizeTemplate}
+{var string $id = $control->getUniqueId() . '-size'}
+<div class="d-flex align-items-center mb-0">
+	<label for="{$id}" class="me-2 mb-0 small text-muted">{='Items per page'|translate}</label>
+	<select
+		id="{$id}"
+		class="form-select form-select-sm w-auto"
+		data-items-page
+		data-url-template="{link setPageSize!, size: '__SIZE__'}"
+	>
+		{foreach $items as $value => $label}
+			<option n:attr="selected: $value === $currentSize" value="{$value}">
+				{$label}
+			</option>
+		{/foreach}
+	</select>
+</div>
