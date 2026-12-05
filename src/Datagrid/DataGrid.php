@@ -14,9 +14,11 @@ use Drago\Datagrid\Exception\InvalidDataSourceException;
 use Drago\Datagrid\Filter\FilterTextControl;
 use Drago\Datagrid\PageSize\PageSizeControl;
 use Drago\Datagrid\Paginator\PaginatorControl;
-use Drago\Permission\Access;
+use Drago\Permission\Privilege;
+use Drago\Permission\View;
 use Nette\Application\AbortException;
 use Nette\Application\Attributes\Persistent;
+use Nette\Application\Attributes\Requires;
 use Nette\Application\Responses\CallbackResponse;
 use Nette\Application\UI\Control;
 use Nette\Application\UI\InvalidLinkException;
@@ -307,7 +309,7 @@ class DataGrid extends Control
 	 * Sorts by the column; the current page, filters and page size stay in the persistent parameters.
 	 * @throws InvalidLinkException
 	 */
-	#[Access]
+	#[View]
 	public function handleSort(string $column, string $sortOrder = Options::OrderAsc): void
 	{
 		if (!isset($this->columns[$column]) || !$this->columns[$column]->sortable) {
@@ -329,7 +331,7 @@ class DataGrid extends Control
 	 * parameters, which every link of the grid carries. drago-ex/permission checks it as the privilege
 	 * named like the action ("edit", "delete").
 	 */
-	#[Access(parameter: 'name')]
+	#[Privilege(parameter: 'name')]
 	public function handleAction(string $name, int $id): void
 	{
 		$action = $this->actions[$name] ?? null;
@@ -360,7 +362,8 @@ class DataGrid extends Control
 	 * Executes a bulk action for the rows whose checkboxes came in the POST field "ids". drago-ex/permission
 	 * checks it as the privilege named like the action ("delete", "export").
 	 */
-	#[Access(parameter: 'name')]
+	#[Privilege(parameter: 'name')]
+	#[Requires(methods: 'POST')]
 	public function handleBulk(string $name): void
 	{
 		$action = $this->bulkActions[$name] ?? null;
@@ -381,7 +384,8 @@ class DataGrid extends Control
 	 * Changes the state of a row by the menu of its badge (ColumnText::setState()); the chosen value comes in
 	 * the POST field "value". drago-ex/permission checks it as the privilege named like the state ("publish").
 	 */
-	#[Access(parameter: 'name')]
+	#[Privilege(parameter: 'name')]
+	#[Requires(methods: 'POST')]
 	public function handleState(string $name, int $id): void
 	{
 		$post = $this->getPresenter()->getHttpRequest()->getPost('value');
@@ -402,7 +406,7 @@ class DataGrid extends Control
 	 * Sends all rows of the current filters as a CSV file (the button of setExport()).
 	 * @throws AbortException
 	 */
-	#[Access('export')]
+	#[Privilege('export')]
 	public function handleExport(): void
 	{
 		if ($this->exportButton) {

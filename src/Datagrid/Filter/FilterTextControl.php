@@ -5,7 +5,7 @@ namespace Drago\Datagrid\Filter;
 use Closure;
 use Drago\Datagrid\Column\Column;
 use Drago\Datagrid\Options;
-use Drago\Permission\Access;
+use Drago\Permission\View;
 use Nette\Application\UI\Control;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -20,7 +20,7 @@ use function array_key_exists, is_int, is_string;
  *
  * @property-read FilterTextTemplate $template
  */
-#[Access]
+#[View]
 final class FilterTextControl extends Control
 {
 	/** @var Closure(array<string, mixed>): void|null */

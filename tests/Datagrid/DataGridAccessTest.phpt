@@ -5,7 +5,7 @@
  */
 
 use Drago\Datagrid\DataGrid;
-use Drago\Permission\Privilege;
+use Drago\Permission\PrivilegeResolver;
 use Nette\Application\UI\Control;
 use Nette\Application\UI\Presenter;
 use Nette\ComponentModel\IComponent;
@@ -39,30 +39,30 @@ function grid(string $path, array $params = []): IComponent
 
 
 test('Sorting, filters, paging and the page size need only the page', function () {
-	Assert::null(Privilege::forSignal(grid('articles-grid'), 'sort'));
-	Assert::null(Privilege::forSignal(grid('articles-grid-filters'), 'resetFilters'));
-	Assert::null(Privilege::forSignal(grid('articles-grid-filters'), 'clearFilter'));
-	Assert::null(Privilege::forSignal(grid('articles-grid-filters-form'), 'submit'));
-	Assert::null(Privilege::forSignal(grid('articles-grid-paginator'), 'page'));
-	Assert::null(Privilege::forSignal(grid('articles-grid-pageSize'), 'setPageSize'));
+	Assert::null(PrivilegeResolver::forSignal(grid('articles-grid'), 'sort'));
+	Assert::null(PrivilegeResolver::forSignal(grid('articles-grid-filters'), 'resetFilters'));
+	Assert::null(PrivilegeResolver::forSignal(grid('articles-grid-filters'), 'clearFilter'));
+	Assert::null(PrivilegeResolver::forSignal(grid('articles-grid-filters-form'), 'submit'));
+	Assert::null(PrivilegeResolver::forSignal(grid('articles-grid-paginator'), 'page'));
+	Assert::null(PrivilegeResolver::forSignal(grid('articles-grid-pageSize'), 'setPageSize'));
 });
 
 
 test('A row action needs the privilege named like the action', function () {
-	Assert::same('edit', Privilege::forSignal(grid('articles-grid', ['name' => 'edit']), 'action'));
-	Assert::same('delete', Privilege::forSignal(grid('articles-grid', ['name' => 'delete']), 'action'));
-	Assert::same('action', Privilege::forSignal(grid('articles-grid'), 'action'));
+	Assert::same('edit', PrivilegeResolver::forSignal(grid('articles-grid', ['name' => 'edit']), 'action'));
+	Assert::same('delete', PrivilegeResolver::forSignal(grid('articles-grid', ['name' => 'delete']), 'action'));
+	Assert::same('action', PrivilegeResolver::forSignal(grid('articles-grid'), 'action'));
 });
 
 
 test('A bulk action and a state menu need the privilege named like them, the export of all rows "export"', function () {
-	Assert::same('delete', Privilege::forSignal(grid('articles-grid', ['name' => 'delete']), 'bulk'));
-	Assert::same('export', Privilege::forSignal(grid('articles-grid', ['name' => 'export']), 'bulk'));
-	Assert::same('export', Privilege::forSignal(grid('articles-grid'), 'export'));
-	Assert::same('publish', Privilege::forSignal(grid('articles-grid', ['name' => 'publish']), 'state'));
+	Assert::same('delete', PrivilegeResolver::forSignal(grid('articles-grid', ['name' => 'delete']), 'bulk'));
+	Assert::same('export', PrivilegeResolver::forSignal(grid('articles-grid', ['name' => 'export']), 'bulk'));
+	Assert::same('export', PrivilegeResolver::forSignal(grid('articles-grid'), 'export'));
+	Assert::same('publish', PrivilegeResolver::forSignal(grid('articles-grid', ['name' => 'publish']), 'state'));
 });
 
 
 test('Signals of the control holding the grid need the privilege named like them', function () {
-	Assert::same('delete', Privilege::forSignal(grid('articles'), 'delete'));
+	Assert::same('delete', PrivilegeResolver::forSignal(grid('articles'), 'delete'));
 });

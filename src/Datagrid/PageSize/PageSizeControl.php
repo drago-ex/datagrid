@@ -4,13 +4,13 @@ namespace Drago\Datagrid\PageSize;
 
 use Closure;
 use Drago\Datagrid\Options;
-use Drago\Permission\Access;
+use Drago\Permission\View;
 use Nette\Application\UI\Control;
 use Nette\Localization\Translator;
 
 
 /** @property-read PageSizeTemplate $template */
-#[Access]
+#[View]
 final class PageSizeControl extends Control
 {
 	/** @var Closure(int, int): void|null */
