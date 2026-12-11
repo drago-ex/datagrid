@@ -85,3 +85,33 @@ test('Items marked as data are not sent to the translator, the caption and the p
 	Assert::notContains('News', $translator->asked);
 	Assert::notContains('Draft', $translator->asked);
 });
+
+
+test('A select filter carries the attributes of the select and of its options, for a script that enhances it', function () {
+	$translator = new RecordingTranslator;
+	$column = (new ColumnText('category_id', 'Category', true, null))->setFilterSelect(
+		[1 => 'Books', 2 => 'Poetry'],
+		translate: false,
+		attributes: ['class' => 'tree-select', 'data-no-results' => 'Nothing found.'],
+		optionAttributes: [2 => ['data-path' => 'Books']],
+	);
+	$select = filterSelect($column, $translator);
+
+	Assert::match(
+		'<select name="category_id" class="form-select form-select-sm datagrid-control tree-select" data-items-filter data-no-results="Nothing found." id="frm-filters-form-category_id"><option value="">Vše</option><option value="1">Books</option><option data-path="Books" value="2">Poetry</option></select>',
+		(string) $select->getControl(),
+	);
+	Assert::notContains('Poetry', $translator->asked);
+});
+
+
+test('An option with attributes is still translated when its labels are', function () {
+	$column = (new ColumnText('status', 'Status', true, null))
+		->setFilterSelect(['draft' => 'Draft', 'done' => 'Done'], optionAttributes: ['draft' => ['data-color' => 'grey']]);
+	$select = filterSelect($column, new RecordingTranslator);
+
+	Assert::match(
+		'%A%<option value="">Vše</option><option data-color="grey" value="draft">Koncept</option><option value="done">Done</option></select>',
+		(string) $select->getControl(),
+	);
+});

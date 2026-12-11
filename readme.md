@@ -191,9 +191,20 @@ $grid->addColumnDate('created_at', 'Created')->setFilterDate();
 
 Filter types:
 - `setFilterText()` - LIKE search
-- `setFilterSelect(array $items, bool $translate = true)` - exact match select
+- `setFilterSelect(array $items, bool $translate = true, array $attributes = [], array $optionAttributes = [])` - exact match select
 - `setFilterDate()` - one day, chosen in a calendar
 - `setFilterDate(range: true)` - a range of days, chosen as the first and the last day in a calendar of two months
+
+A select filter can carry HTML attributes of the select and of its options, e.g. for a script of the application that turns it into a searchable dropdown. A class is added to the classes of the grid; the options are given by their values:
+
+```php
+$grid->addColumnText('category_id', 'Category')->setFilterSelect(
+	[1 => 'Books', 2 => 'Poetry'],
+	translate: false,
+	attributes: ['class' => 'tree-select', 'data-no-results' => 'Nothing found.'],
+	optionAttributes: [2 => ['data-path' => 'Books']],
+);
+```
 
 The value of a date filter is `YYYY-MM-DD`; a range is two dates (`YYYY-MM-DD – YYYY-MM-DD` as the calendar writes them, or `YYYY-MM-DD|YYYY-MM-DD`, where either side can be empty). Both days are included, also for DATETIME columns. A range is filtered once both days are chosen.
 

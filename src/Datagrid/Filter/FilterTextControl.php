@@ -173,16 +173,26 @@ final class FilterTextControl extends Control
 						->setDefaultValue($this->values[$name] ?? '');
 
 				} elseif ($type === 'select') {
-					$items = $column->filter instanceof SelectFilter ? $column->filter->items : [];
-					$options = $column->filter instanceof SelectFilter && !$column->filter->translate
-						? array_map(fn(string $label): Html => Html::el()->setText($label), $items) // Html is not translated
-						: $items;
+					$filter = $column->filter instanceof SelectFilter ? $column->filter : new SelectFilter([]);
+					$items = $filter->items;
+					$options = [];
+					foreach ($items as $value => $label) {
+						$attributes = $filter->getOptionAttributes($value);
+						$options[$value] = !$filter->translate || $attributes !== []
+							// an Html option is not translated by the form: a label with attributes is translated here
+							? Html::el($attributes !== [] ? 'option' : null, $attributes)
+								->setText($filter->translate && $this->translator !== null ? $this->translator->translate($label) : $label)
+							: $label;
+					}
 
-					$form->addSelect($name, $column->label, $options)
-						->setHtmlAttribute('class', 'form-select form-select-sm datagrid-control')
+					$select = $form->addSelect($name, $column->label, $options)
+						->setHtmlAttribute('class', trim('form-select form-select-sm datagrid-control ' . $filter->getClass()))
 						->setHtmlAttribute('data-items-filter')
 						->setPrompt('All')
 						->setDefaultValue($this->getSelectDefaultValue($name, $items));
+					foreach ($filter->getAttributes() as $attribute => $attributeValue) {
+						$select->setHtmlAttribute($attribute, $attributeValue);
+					}
 
 				} elseif ($type === 'date') {
 					// the calendar of the datepicker (compostrap); a range is chosen in two months side by side

@@ -40,10 +40,19 @@ class ColumnText extends Column
 	/**
 	 * @param array<int|string, string> $items
 	 * @param bool $translate false for data such as names from the database, which the translator does not know
+	 * @param array<string, scalar|null> $attributes HTML attributes of the select (a class is added to the classes of
+	 * the grid), e.g. for a script that turns it into a searchable dropdown
+	 * @param array<int|string, array<string, scalar|null>> $optionAttributes HTML attributes of the options by their
+	 * values, e.g. the data of such a script
 	 */
-	public function setFilterSelect(array $items, bool $translate = true): self
+	public function setFilterSelect(
+		array $items,
+		bool $translate = true,
+		array $attributes = [],
+		array $optionAttributes = [],
+	): self
 	{
-		$this->setFilter(new SelectFilter($items, $translate));
+		$this->setFilter(new SelectFilter($items, $translate, $attributes, $optionAttributes));
 		return $this;
 	}
 

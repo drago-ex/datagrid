@@ -65,17 +65,20 @@
 								? $col->filter
 								: null}
 							{if $selectFilter !== null}
+								{* the attributes of the filter (setFilterSelect()), e.g. for a script that enhances the select *}
 								<select
+									n:attr="$selectFilter->getAttributes()"
 									name="{$col->name}"
 									form="{$filterFormId}"
-									class="form-select form-select-sm datagrid-control"
+									class="{['form-select', 'form-select-sm', 'datagrid-control', $selectFilter->getClass()]}"
 									aria-label="{$col->label|translate}"
 									data-items-filter
 								>
 									<option value="">{='All'|translate}</option>
 									{foreach $selectFilter->items as $value => $label}
 										<option
-											n:attr="selected: ($filters[$col->name] ?? '') == $value"
+											n:attr="$selectFilter->getOptionAttributes($value)"
+											selected="{($filters[$col->name] ?? '') == $value}"
 											value="{$value}"
 										>
 											{$selectFilter->translate ? ($label|translate) : $label}
