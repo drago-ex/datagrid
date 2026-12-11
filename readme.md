@@ -337,7 +337,17 @@ $grid->addBulkActionExport();
 
 `setExport(fileName, delimiter, button)` sets the name of the downloaded file and the delimiter for both; `button: false` sets them without showing the button under the table. Without it the file is `export.csv`.
 
-The file holds the columns of the grid with their labels in the first line and the texts the grid shows in the cells (after the formatter, without HTML), in the current sorting. It is UTF-8 with the byte order mark and the cells are separated by a semicolon, so a spreadsheet with a decimal comma (e.g. the Czech one) opens it by a double click; pass `delimiter: ','` for a comma. A text that starts like a formula (`=`, `+`, `-`, `@`) gets an apostrophe before it, so a spreadsheet does not run it.
+The file holds the columns of the grid with their labels in the first line and the texts the grid shows in the cells (after the formatter, without HTML), in the current sorting. What is hidden from a reader (`aria-hidden="true"`: the initials of an avatar, an icon) is left out and the elements of a cell stay apart, so `<span>Books ›</span><span>Poetry</span>` is `Books › Poetry`. It is UTF-8 with the byte order mark and the cells are separated by a semicolon, so a spreadsheet with a decimal comma (e.g. the Czech one) opens it by a double click; pass `delimiter: ','` for a comma. A text that starts like a formula (`=`, `+`, `-`, `@`) gets an apostrophe before it, so a spreadsheet does not run it.
+
+A cell that shows more than its data (a badge with the type of a file, a person with an avatar) gets the data by an export formatter. It is called like the formatter, with the value of the column and the row, only for the export, and wins over a badge too:
+
+```php
+$grid->addColumnText('name', 'Name', formatter: $this->formatNameWithFileType(...))
+	->setExportFormatter(fn($value, array $row) => $value);
+
+$grid->addColumnText('category_id', 'Category', formatter: $this->formatCategory(...))
+	->setExportFormatter(fn($value) => $this->categories->getPath((int) $value));
+```
 
 A column that makes no sense in a file, e.g. one with buttons, is left out:
 

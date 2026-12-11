@@ -215,6 +215,45 @@ test('The export writes the shown texts of the exportable columns, with translat
 });
 
 
+test('The export leaves out what is hidden from a reader and keeps the elements of a cell apart', function () {
+	$person = new ColumnText('author', 'Author', true, fn($value) => Html::el('div')
+		->addHtml(Html::el('span', ['class' => 'avatar', 'aria-hidden' => 'true'])->setText('JD'))
+		->addHtml(Html::el('span')->setText($value)));
+	$category = new ColumnText('category', 'Category', true, fn($value) => Html::el('div')
+		->addHtml(Html::el('span', ['class' => 'me-1'])->setText('Books ›'))
+		->addHtml(Html::el('span')->setText($value))
+		->addHtml(Html::el('i', ['class' => 'bi bi-lock-fill', 'aria-hidden' => 'true'])));
+	$plain = new ColumnText('title', 'Title', true, null);
+
+	$row = ['author' => 'John Doe', 'category' => 'Poetry & Prose', 'title' => "Tom &\n Jerry"];
+	Assert::same('John Doe', $person->exportCell($row));
+	Assert::same('Books › Poetry & Prose', $category->exportCell($row));
+	Assert::same('Tom & Jerry', $plain->exportCell($row));
+});
+
+
+test('An export formatter gives the cell its data instead of the shown text, a badge too', function () {
+	$formatter = fn($value) => Html::el('div')
+		->addHtml(Html::el('span', ['class' => 'badge'])->setText('PDF'))
+		->addHtml(Html::el('span')->setText($value));
+	$file = (new ColumnText('name', 'Name', true, $formatter))
+		->setExportFormatter(fn($value, array $row) => $value . ' (' . $row['file'] . ')');
+	$version = (new ColumnText('versions', 'Version', true, null))
+		->setBadges([0 => ['First', 'secondary']])
+		->setExportFormatter(fn($value) => (int) $value + 1);
+	$empty = (new ColumnText('note', 'Note', true, null))
+		->setExportFormatter(fn() => null);
+
+	$row = ['name' => 'Manual', 'file' => 'manual.pdf', 'versions' => 0, 'note' => 'x'];
+	Assert::same('PDF Manual', (new ColumnText('name', 'Name', true, $formatter))->exportCell($row));
+	Assert::same('Manual (manual.pdf)', $file->exportCell($row));
+	Assert::same('1', $version->exportCell($row));
+	Assert::same('', $empty->exportCell($row));
+	Assert::true($file->hasExportFormatter());
+	Assert::false((new ColumnText('name', 'Name', true, null))->hasExportFormatter());
+});
+
+
 test('The delimiter of the export can be changed', function () {
 	$csv = (new CsvExport(['title' => new ColumnText('title', 'Title', true, null)], ','))->write([['title' => 'a,b']]);
 	Assert::same("\u{FEFF}Title\r\n\"a,b\"\r\n", $csv);

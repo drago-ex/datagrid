@@ -4,10 +4,15 @@ namespace Drago\Datagrid\Column;
 
 use Closure;
 use Dibi\Fluent;
+use DOMDocument;
+use DOMElement;
+use DOMNode;
+use DOMText;
 use Drago\Datagrid\Filter\Filter;
 use Nette\Localization\Translator;
-use function sprintf;
-use const ENT_HTML5, ENT_QUOTES;
+use Stringable;
+use function is_scalar, sprintf;
+use const ENT_HTML5, ENT_QUOTES, LIBXML_HTML_NODEFDTD, LIBXML_HTML_NOIMPLIED, LIBXML_NOERROR;
 
 
 /** Base DataGrid column definition. */
@@ -21,6 +26,9 @@ abstract class Column
 	private bool $naturalSort = false;
 	private string $align = self::AlignLeft;
 	private bool $exportable = true;
+
+	/** @var (Closure(mixed, array<string, mixed>): mixed)|null */
+	private ?Closure $exportFormatter = null;
 
 
 	public function __construct(
@@ -129,13 +137,36 @@ abstract class Column
 
 
 	/**
-	 * The value of the cell for the CSV export: the text the grid shows, without HTML.
+	 * The value of the cell in the CSV export instead of the text the grid shows: the callback gets the value of the
+	 * column and the row, as a formatter, and returns the data, e.g. a name without the avatar of the cell, a path
+	 * without its HTML, a number instead of a badge.
+	 * @param Closure(mixed, array<string, mixed>): mixed $formatter
+	 */
+	public function setExportFormatter(Closure $formatter): static
+	{
+		$this->exportFormatter = $formatter;
+		return $this;
+	}
+
+
+	public function hasExportFormatter(): bool
+	{
+		return $this->exportFormatter !== null;
+	}
+
+
+	/**
+	 * The value of the cell for the CSV export: of the export formatter, otherwise the text the grid shows.
 	 * @param array<string, mixed> $row
 	 */
 	public function exportCell(array $row): string
 	{
-		$text = html_entity_decode(strip_tags($this->renderCell($row)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-		return trim((string) preg_replace('#\s+#u', ' ', $text));
+		if ($this->exportFormatter !== null) {
+			$value = ($this->exportFormatter)($row[$this->name] ?? null, $row);
+			return self::collapse(is_scalar($value) || $value instanceof Stringable ? (string) $value : '');
+		}
+
+		return self::htmlToText($this->renderCell($row));
 	}
 
 
@@ -144,4 +175,50 @@ abstract class Column
 	 * @param array<string, mixed> $row
 	 */
 	abstract public function renderCell(array $row): string;
+
+
+	/**
+	 * The text of rendered HTML as a reader gets it: without the parts hidden from them (aria-hidden="true", e.g. the
+	 * initials of an avatar, an icon, the type of a file shown as a badge), its elements apart (two spans that only a
+	 * margin of CSS separates are two words), the white space collapsed.
+	 */
+	protected static function htmlToText(string $html): string
+	{
+		if (!str_contains($html, '<')) {
+			return self::collapse(html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+		}
+
+		$dom = new DOMDocument;
+		$dom->loadHTML(
+			'<?xml encoding="UTF-8"><div>' . $html . '</div>',
+			LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NOERROR,
+		);
+		return self::collapse(self::nodeText($dom));
+	}
+
+
+	/** The text of a node, a space at the edges of each element and instead of a hidden one. */
+	private static function nodeText(DOMNode $node): string
+	{
+		if ($node instanceof DOMText) {
+			return $node->data;
+		}
+
+		if ($node instanceof DOMElement && $node->getAttribute('aria-hidden') === 'true') {
+			return ' ';
+		}
+
+		$text = '';
+		foreach ($node->childNodes as $child) {
+			$text .= self::nodeText($child);
+		}
+
+		return $node instanceof DOMElement ? ' ' . $text . ' ' : $text;
+	}
+
+
+	private static function collapse(string $text): string
+	{
+		return trim((string) preg_replace('#\s+#u', ' ', $text));
+	}
 }

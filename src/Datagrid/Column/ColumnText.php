@@ -133,11 +133,15 @@ class ColumnText extends Column
 
 
 	/**
-	 * The value for the CSV export; a state is its label, without the items of its menu.
+	 * The value for the CSV export; a state is its label, without the items of its menu (an export formatter wins).
 	 * @param array<string, mixed> $row
 	 */
 	public function exportCell(array $row): string
 	{
+		if ($this->hasExportFormatter()) {
+			return parent::exportCell($row);
+		}
+
 		$badge = $this->findBadge($row);
 		return $badge !== null ? $this->badgeLabel($badge[1][0]) : parent::exportCell($row);
 	}
