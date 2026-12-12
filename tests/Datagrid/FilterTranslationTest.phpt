@@ -87,18 +87,18 @@ test('Items marked as data are not sent to the translator, the caption and the p
 });
 
 
-test('A select filter carries the attributes of the select and of its options, for a script that enhances it', function () {
+test('A select filter carries the attributes of the select and of its options', function () {
 	$translator = new RecordingTranslator;
 	$column = (new ColumnText('category_id', 'Category', true, null))->setFilterSelect(
 		[1 => 'Books', 2 => 'Poetry'],
 		translate: false,
-		attributes: ['class' => 'tree-select', 'data-no-results' => 'Nothing found.'],
-		optionAttributes: [2 => ['data-path' => 'Books']],
+		attributes: ['class' => 'filter-category', 'data-testid' => 'category'],
+		optionAttributes: [2 => ['data-parent' => '1']],
 	);
 	$select = filterSelect($column, $translator);
 
 	Assert::match(
-		'<select name="category_id" class="form-select form-select-sm datagrid-control tree-select" data-items-filter data-no-results="Nothing found." id="frm-filters-form-category_id"><option value="">Vše</option><option value="1">Books</option><option data-path="Books" value="2">Poetry</option></select>',
+		'<select name="category_id" class="form-select form-select-sm datagrid-control filter-category" data-items-filter data-testid="category" id="frm-filters-form-category_id"><option value="">Vše</option><option value="1">Books</option><option data-parent="1" value="2">Poetry</option></select>',
 		(string) $select->getControl(),
 	);
 	Assert::notContains('Poetry', $translator->asked);

@@ -15,8 +15,8 @@ class SelectFilter implements Filter
 		/** Whether the option labels are translated; data (e.g. names from the database) are not. */
 		public bool $translate = true,
 		/**
-		 * @var array<string, scalar|null> HTML attributes of the select, e.g. a class or a data attribute of a script
-		 * that enhances it; a class is added to the classes of the grid
+		 * @var array<string, scalar|null> HTML attributes of the select, e.g. a class or a data attribute; a class is added
+		 * to the classes of the grid
 		 */
 		public array $attributes = [],
 		/** @var array<int|string, array<string, scalar|null>> HTML attributes of the options by their values */

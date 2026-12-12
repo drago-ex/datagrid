@@ -195,15 +195,42 @@ Filter types:
 - `setFilterDate()` - one day, chosen in a calendar
 - `setFilterDate(range: true)` - a range of days, chosen as the first and the last day in a calendar of two months
 
-A select filter can carry HTML attributes of the select and of its options, e.g. for a script of the application that turns it into a searchable dropdown. A class is added to the classes of the grid; the options are given by their values:
+A select filter can carry HTML attributes of the select and of its options, e.g. a class of the application or data attributes. A class is added to the classes of the grid; the options are given by their values:
 
 ```php
 $grid->addColumnText('category_id', 'Category')->setFilterSelect(
-	[1 => 'Books', 2 => 'Poetry'],
+	[1 => 'Books', 2 => 'Books › Poetry'],
 	translate: false,
-	attributes: ['class' => 'tree-select', 'data-no-results' => 'Nothing found.'],
-	optionAttributes: [2 => ['data-path' => 'Books']],
+	attributes: ['class' => 'filter-category', 'data-testid' => 'category'],
+	optionAttributes: [2 => ['data-parent' => '1']],
 );
+```
+
+A filter of one value stays a native select, also for a tree: its options are the whole paths (`Books › Poetry`), which the select finds by typing. A filter that also keeps the rows of the items under the chosen one is a `SelectFilter` with its own `apply()`, set by `setFilter()`:
+
+```php
+use Closure;
+use Dibi\Fluent;
+use Drago\Datagrid\Filter\SelectFilter;
+
+class SubtreeFilter extends SelectFilter
+{
+	public function __construct(array $items, private readonly Closure $subtree)
+	{
+		parent::__construct($items, translate: false);
+	}
+
+
+	public function apply(Fluent $fluent, string $column, mixed $value): void
+	{
+		if (is_scalar($value) && array_key_exists((string) $value, $this->items)) {
+			$fluent->where('%n IN %in', $column, ($this->subtree)((int) $value));
+		}
+	}
+}
+
+$grid->addColumnText('category_id', 'Category')
+	->setFilter(new SubtreeFilter($categories->getPaths(), $categories->getSubtreeIds(...)));
 ```
 
 The value of a date filter is `YYYY-MM-DD`; a range is two dates (`YYYY-MM-DD – YYYY-MM-DD` as the calendar writes them, or `YYYY-MM-DD|YYYY-MM-DD`, where either side can be empty). Both days are included, also for DATETIME columns. A range is filtered once both days are chosen.
