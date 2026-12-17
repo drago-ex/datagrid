@@ -32,7 +32,6 @@ use function array_key_exists, count, is_array, is_scalar, sprintf;
 /**
  * DataGrid component for displaying tabular data
  * with filtering, sorting, pagination, row actions, bulk actions and a CSV export.
- *
  * @property-read DataGridTemplate $template
  */
 class DataGrid extends Control

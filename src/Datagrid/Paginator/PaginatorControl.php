@@ -12,7 +12,6 @@ use Nette\Utils\Paginator as UtilsPaginator;
 /**
  * Paginator UI control for DataGrid.
  * Handles page changes and renders the pagination.
- *
  * @property-read PaginatorTemplate $template
  */
 #[View]

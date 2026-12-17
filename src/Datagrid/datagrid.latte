@@ -37,7 +37,7 @@
 			</th>
 
 			{foreach $columns as $col}
-				<th class="{['fw-semibold', $col->getAlignClass()]}">
+				<th class="{['fw-semibold', 'text-nowrap', $col->getAlignClass()]}">
 					{include 'sortable', sortable: $col->sortable, name: $col->name, label: ($col->label|translate)}
 				</th>
 			{/foreach}

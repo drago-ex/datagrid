@@ -17,7 +17,6 @@ use function array_key_exists, is_int, is_string;
 
 /**
  * DataGrid filter component; its signals and form only change what the grid shows.
- *
  * @property-read FilterTextTemplate $template
  */
 #[View]
