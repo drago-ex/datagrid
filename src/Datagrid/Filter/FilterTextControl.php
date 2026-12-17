@@ -165,7 +165,7 @@ final class FilterTextControl extends Control
 
 				if ($type === 'text') {
 					$form->addText($name, $column->label)
-						->setHtmlAttribute('class', 'form-control form-control-sm datagrid-control')
+						->setHtmlAttribute('class', 'form-control datagrid-control')
 						->setHtmlAttribute('data-items-filter')
 						->setHtmlAttribute('placeholder', 'Search...')
 						->setHtmlAttribute('autocomplete', 'off')
@@ -185,7 +185,7 @@ final class FilterTextControl extends Control
 					}
 
 					$select = $form->addSelect($name, $column->label, $options)
-						->setHtmlAttribute('class', trim('form-select form-select-sm datagrid-control ' . $filter->getClass()))
+						->setHtmlAttribute('class', trim('form-select datagrid-control ' . $filter->getClass()))
 						->setHtmlAttribute('data-items-filter')
 						->setPrompt('All')
 						->setDefaultValue($this->getSelectDefaultValue($name, $items));
@@ -199,7 +199,7 @@ final class FilterTextControl extends Control
 					$input = $form->addText($name, $column->label)
 						->setHtmlAttribute(
 							'class',
-							'form-control form-control-sm datagrid-control' . ($range ? ' datagrid-control-range' : ''),
+							'form-control datagrid-control' . ($range ? ' datagrid-control-range' : ''),
 						)
 						->setHtmlAttribute('data-items-filter')
 						->setHtmlAttribute('data-bs-toggle', 'datepicker')

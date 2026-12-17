@@ -3,7 +3,8 @@
 
 {* The filters over the table (the mode "top"): a grid of the Bootstrap columns, two filters in a row from md, three
    from xxl, each one with its label on the left and its field on the right (below sm the label above the field); the
-   reset of all filters under them on the right. *}
+   reset of all filters under them on the right. A labelled form: the fields and buttons have the size of the fields of
+   forms, not the small one of the inline filters in the head of the table. *}
 <form n:name="form" class="ajax datagrid-filters" data-naja-history="replace">
 	<div class="datagrid-toolbar">
 		<div class="row gx-4 gy-2">
@@ -17,15 +18,15 @@
 					<div class="row g-2 align-items-center">
 						{if $label instanceof Nette\Utils\Html}
 							{varType Nette\Utils\Html $label}
-							{$label->appendAttribute('class', 'col-sm-4 col-form-label col-form-label-sm text-truncate')}
+							{$label->appendAttribute('class', 'col-sm-4 col-form-label text-truncate')}
 						{/if}
 						<div class="col-sm-8">
 							{if $isActive}
-								<div class="input-group input-group-sm datagrid-filter-control">
+								<div class="input-group datagrid-filter-control">
 									{$input->getControl()}
 									<a
 										n:href="clearFilter!, name: $inputName"
-										class="btn btn-secondary btn-sm datagrid-filter-clear ajax"
+										class="btn btn-secondary datagrid-filter-clear ajax"
 										aria-label="{='Clear filter'|translate}"
 										data-naja-history="replace"
 									>
@@ -51,7 +52,7 @@
 			<div class="d-flex justify-content-end mt-2">
 				<a
 					n:href="resetFilters!"
-					class="btn btn-secondary btn-sm ajax datagrid-reset-btn"
+					class="btn btn-secondary ajax datagrid-reset-btn"
 					data-naja-history="replace"
 				>
 					{='Reset'|translate}

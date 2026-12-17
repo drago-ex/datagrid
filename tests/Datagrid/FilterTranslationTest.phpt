@@ -98,7 +98,7 @@ test('A select filter carries the attributes of the select and of its options', 
 	$select = filterSelect($column, $translator);
 
 	Assert::match(
-		'<select name="category_id" class="form-select form-select-sm datagrid-control filter-category" data-items-filter data-testid="category" id="frm-filters-form-category_id"><option value="">Vše</option><option value="1">Books</option><option data-parent="1" value="2">Poetry</option></select>',
+		'<select name="category_id" class="form-select datagrid-control filter-category" data-items-filter data-testid="category" id="frm-filters-form-category_id"><option value="">Vše</option><option value="1">Books</option><option data-parent="1" value="2">Poetry</option></select>',
 		(string) $select->getControl(),
 	);
 	Assert::notContains('Poetry', $translator->asked);
