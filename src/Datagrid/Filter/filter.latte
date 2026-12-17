@@ -9,40 +9,43 @@
 		<div class="row gx-4 gy-2">
 			{foreach $form->getControls() as $input}
 				{varType Nette\Forms\Controls\BaseControl $input}
-				{if $input instanceof \Nette\Forms\Controls\HiddenField}
-					{$input->getControl()}
-				{else}
-					{var $inputName = $input->getName()}
-					{var $isActive = isset($filterValues[$inputName]) && $filterValues[$inputName] !== ''}
-					{var $label = $input->getLabel()}
-					<div class="col-md-6 col-xxl-4 datagrid-filter">
-						<div class="row g-2 align-items-center">
-							{if $label instanceof Nette\Utils\Html}
-								{varType Nette\Utils\Html $label}
-								{$label->appendAttribute('class', 'col-sm-4 col-form-label col-form-label-sm text-truncate')}
-							{/if}
-							<div class="col-sm-8">
-								{if $isActive}
-									<div class="input-group input-group-sm datagrid-filter-control">
-										{$input->getControl()}
-										<a
-											n:href="clearFilter!, name: $inputName"
-											class="btn btn-secondary btn-sm datagrid-filter-clear ajax"
-											aria-label="{='Clear filter'|translate}"
-											data-naja-history="replace"
-										>
-											&times;
-										</a>
-									</div>
-								{else}
+				{continueIf $input instanceof \Nette\Forms\Controls\HiddenField}
+				{var $inputName = $input->getName()}
+				{var $isActive = isset($filterValues[$inputName]) && $filterValues[$inputName] !== ''}
+				{var $label = $input->getLabel()}
+				<div class="col-md-6 col-xxl-4 datagrid-filter">
+					<div class="row g-2 align-items-center">
+						{if $label instanceof Nette\Utils\Html}
+							{varType Nette\Utils\Html $label}
+							{$label->appendAttribute('class', 'col-sm-4 col-form-label col-form-label-sm text-truncate')}
+						{/if}
+						<div class="col-sm-8">
+							{if $isActive}
+								<div class="input-group input-group-sm datagrid-filter-control">
 									{$input->getControl()}
-								{/if}
-							</div>
+									<a
+										n:href="clearFilter!, name: $inputName"
+										class="btn btn-secondary btn-sm datagrid-filter-clear ajax"
+										aria-label="{='Clear filter'|translate}"
+										data-naja-history="replace"
+									>
+										&times;
+									</a>
+								</div>
+							{else}
+								{$input->getControl()}
+							{/if}
 						</div>
 					</div>
-				{/if}
+				</div>
 			{/foreach}
 		</div>
+
+		{* the hidden fields (the signal) outside the grid: LiveForm adds a message after each field, which would be one
+		   more item of the grid with its gutter and move the table down after the load *}
+		{foreach $form->getControls() as $input}
+			{if $input instanceof \Nette\Forms\Controls\HiddenField}{$input->getControl()}{/if}
+		{/foreach}
 
 		{if $hasActiveFilters}
 			<div class="d-flex justify-content-end mt-2">
