@@ -150,3 +150,20 @@ test('A signal of a hidden action, or of a row its condition leaves out, does no
 
 	Assert::same(['approve 3'], $called);
 });
+
+
+test('A row link replaces the row click action and the other way round', function () {
+	$grid = createGrid()->setRowClickAction('edit');
+	$grid->setRowClickLink(fn(array $row): ?string => null);
+
+	// the action 'edit' is not added, but the link replaced it, so rendering gets past the check of the row click
+	$e = Assert::exception(fn() => $grid->render(), Throwable::class);
+	Assert::notSame("Row click action 'edit' is not added by addAction().", $e->getMessage());
+
+	$grid->setRowClickAction('edit');
+	Assert::exception(
+		fn() => $grid->render(),
+		InvalidConfigurationException::class,
+		"Row click action 'edit' is not added by addAction().",
+	);
+});

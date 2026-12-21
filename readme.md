@@ -318,7 +318,7 @@ $grid->addBulkActionDelete(fn(array $ids) => $this->delete($ids))
 
 ## Row Click
 
-A click on a row can do one of two things.
+A click on a row can do one of three things.
 
 It runs a row action; the item of that action is then not in the menu of the row:
 
@@ -337,7 +337,16 @@ $grid->setRowClickAction(Options::RowClickSelect); // 'select'
 $grid->addBulkActionEdit(fn(int $id) => $this->handleEdit($id));
 ```
 
-The named row action, or a bulk action for the choosing, must be added, otherwise rendering fails. A click on
+Or it opens a link of your control, typically a signal that only shows the row (a detail in an offcanvas); the
+signal checks its own permission, so it needs no row action. A row for which the callback returns null is not
+clickable:
+
+```php
+$grid->setRowClickLink(fn(array $row): string => $this->link('detail!', ['orderId' => $row['id']]));
+```
+
+The last call of `setRowClickAction()` and `setRowClickLink()` wins. The named row action, or a bulk action for the
+choosing, must be added, otherwise rendering fails. A click on
 a link, a button or a field in the row keeps its own meaning.
 
 ## Hiding Actions

@@ -129,11 +129,16 @@
 
 		<tbody>
 		{foreach $rows as $row}
-			{* a row its condition leaves out is not clickable (handleAction() refuses it too) *}
-			{var bool $clickable = $rowClick !== null && $primaryKey && $rowClick->isVisible((array) $row)}
+			{* a row its condition leaves out is not clickable (handleAction() refuses it too); a row link of the
+			   control gives null for a row that is not *}
+			{var ?string $rowClickUrl = $rowClickLink !== null
+				? $rowClickLink((array) $row)
+				: ($rowClick !== null && $primaryKey && $rowClick->isVisible((array) $row)
+					? $control->link('action!', ['name' => $rowClickAction, 'id' => $row[$primaryKey]])
+					: null)}
 			<tr
-				n:attr="data-row-click-url: $clickable ? $control->link('action!', ['name' => $rowClickAction, 'id' => $row[$primaryKey]])"
-				class="{[$clickable ? 'datagrid-row-clickable ajax', $autoHideActions ? 'datagrid-actions-autohide']}"
+				n:attr="data-row-click-url: $rowClickUrl"
+				class="{[$rowClickUrl !== null ? 'datagrid-row-clickable ajax', $autoHideActions ? 'datagrid-actions-autohide']}"
 			>
 				<td n:if="$bulk" class="selection-cell">
 					<input

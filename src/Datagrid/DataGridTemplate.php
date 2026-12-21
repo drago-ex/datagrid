@@ -2,6 +2,7 @@
 
 namespace Drago\Datagrid;
 
+use Closure;
 use Drago\Datagrid\Column\Column;
 use Nette\Bridges\ApplicationLatte\Template;
 
@@ -37,6 +38,9 @@ class DataGridTemplate extends Template
 
 	/** The row click action, whose row condition decides which rows are clickable. */
 	public ?Action $rowClick = null;
+
+	/** @var (Closure(array<string, mixed>): ?string)|null The link a click on a row opens, null for none */
+	public ?Closure $rowClickLink = null;
 
 	public ?string $primaryKey = null;
 

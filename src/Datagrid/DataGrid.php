@@ -54,6 +54,9 @@ class DataGrid extends Control
 
 	private bool $autoHideActions = false;
 	private ?string $rowClickAction = null;
+
+	/** @var (Closure(array<string, mixed>): ?string)|null */
+	private ?Closure $rowClickLink = null;
 	private ?Fluent $source = null;
 	private ?string $primaryKey = null;
 
@@ -97,6 +100,21 @@ class DataGrid extends Control
 	public function setRowClickAction(string $name): self
 	{
 		$this->rowClickAction = $name;
+		$this->rowClickLink = null;
+		return $this;
+	}
+
+
+	/**
+	 * A click on the row opens the link the callback gives for it, typically a signal of the control that only shows
+	 * the row (a detail in an offcanvas); unlike a row action it needs no privilege named like an action, the signal
+	 * checks its own. A row with null is not clickable. It replaces setRowClickAction() and the other way round.
+	 * @param callable(array<string, mixed>): ?string $link Receives the row
+	 */
+	public function setRowClickLink(callable $link): self
+	{
+		$this->rowClickLink = $link(...);
+		$this->rowClickAction = null;
 		return $this;
 	}
 
@@ -831,6 +849,7 @@ class DataGrid extends Control
 		$template->autoHideActions = $this->autoHideActions;
 		$template->rowClickAction = $rowClickAction;
 		$template->rowClick = $rowClickAction !== null ? $this->actions[$rowClickAction] : null;
+		$template->rowClickLink = $this->rowClickLink;
 		$template->primaryKey = $this->primaryKey;
 		$template->page = $this->paginator->getPage();
 		$template->itemsPerPage = $this->paginator->getItemsPerPage();
